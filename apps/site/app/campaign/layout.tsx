@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import './campaign.css';
 
 export const metadata: Metadata = {
-  title: 'Exclusive Travel Offers | Sunseekers Tours Ghana',
+  title: 'Fugu Experience Tamale 2026 | Sunseekers Tours Official Packages',
   description:
-    'Claim your exclusive Sunseekers Tours package quote — December in Ghana, Ghana @ 70 Anniversary, International Escapes, and Executive Fleet Charters.',
+    'Explore Sunseekers Tours official Fugu Experience Tamale 2026 packages — Platinum (Air), Gold, Silver, Bronze, and Copper. Direct CRM reservation & quote desk.',
 };
 
 export default function CampaignLayout({ children }: { children: React.ReactNode }) {
-  return <div className="lp-shell">{children}</div>;
+  return <>{children}</>;
 }

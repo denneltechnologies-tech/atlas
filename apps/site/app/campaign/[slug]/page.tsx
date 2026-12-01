@@ -1,45 +1,31 @@
 import type { Metadata } from 'next';
-import CampaignLandingClient from '@/components/CampaignLandingClient';
-import { apiGet, TourPublic } from '@/lib/api';
+import FuguLandingClient from '@/components/FuguLandingClient';
 import {
-  DEFAULT_CAMPAIGN,
-  findStaticCampaign,
-  tourToCampaignOffer,
-} from '@/lib/campaigns';
+  FUGU_CAMPAIGN_NAME,
+  FUGU_PACKAGES,
+  findFuguPackageIndex,
+} from '@/lib/fuguPackages';
 
 export const revalidate = 60;
-
-async function resolveOffer(slug: string) {
-  const staticMatch = findStaticCampaign(slug);
-  if (staticMatch) return staticMatch;
-
-  try {
-    const tour = await apiGet<TourPublic>(`/public/tours/${encodeURIComponent(slug)}`);
-    if (tour) return tourToCampaignOffer(tour);
-  } catch {
-    // Fallback to default flagship campaign if slug is not in live DB
-  }
-
-  return DEFAULT_CAMPAIGN;
-}
 
 export async function generateMetadata({
   params,
 }: {
   params: { slug: string };
 }): Promise<Metadata> {
-  const offer = await resolveOffer(params.slug);
+  const idx = findFuguPackageIndex(params.slug);
+  const pkg = FUGU_PACKAGES[idx];
   return {
-    title: `${offer.campaignName} | Exclusive Offer — Sunseekers Tours`,
-    description: offer.subtitle,
+    title: `${pkg.name} — ${FUGU_CAMPAIGN_NAME} | Sunseekers Tours`,
+    description: `${pkg.name} (${pkg.travelMode}, ${pkg.duration}, ${pkg.dates}) — ${pkg.route}. Book directly with Sunseekers Tours.`,
   };
 }
 
-export default async function CampaignSlugPage({
+export default function CampaignSlugPage({
   params,
 }: {
   params: { slug: string };
 }) {
-  const offer = await resolveOffer(params.slug);
-  return <CampaignLandingClient offer={offer} />;
+  const initialIndex = findFuguPackageIndex(params.slug);
+  return <FuguLandingClient initialIndex={initialIndex} />;
 }
