@@ -32,8 +32,7 @@ export interface CampaignOffer {
   websiteUrl: string;
 }
 
-export const MAIN_WEBSITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://sunseekers-site-69-62-106-189.sslip.io';
+export const MAIN_WEBSITE_URL = 'https://sunseekerstours.com/';
 
 export const CAMPAIGN_OFFERS: CampaignOffer[] = [
   {

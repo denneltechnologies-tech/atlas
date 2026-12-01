@@ -1,9 +1,13 @@
 /* ==========================================================================
    Fugu Experience Tamale 2026 — Sliding Campaign Landing Page
+   Mobile-first fluid layout across all screen sizes (320px – 4K)
    ========================================================================== */
 
 .fg-shell {
   min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   background-color: #0b1428;
@@ -22,7 +26,8 @@
 
 /* Header */
 .fg-header {
-  background: rgba(8, 15, 30, 0.92);
+  width: 100%;
+  background: rgba(8, 15, 30, 0.94);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   position: sticky;
@@ -31,13 +36,14 @@
 }
 
 .fg-header-inner {
+  width: 100%;
   max-width: 1220px;
   margin: 0 auto;
-  padding: 10px 20px;
+  padding: 10px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
 
 .fg-brand {
@@ -45,21 +51,31 @@
   align-items: center;
   gap: 10px;
   color: #ffffff;
+  min-width: 0;
+  flex: 1;
 }
 
 .fg-brand img {
-  height: 38px;
+  height: 36px;
   width: auto;
+  flex-shrink: 0;
   background: #ffffff;
   border-radius: 8px;
   padding: 3px 6px;
 }
 
+.fg-brand > div {
+  min-width: 0;
+}
+
 .fg-brand-title {
   display: block;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .fg-brand-sub {
@@ -67,13 +83,15 @@
   font-size: 11px;
   font-weight: 600;
   color: #fbbf24;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
 }
 
 .fg-header-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .fg-call-pill {
@@ -84,6 +102,7 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 7px 13px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
 .fg-call-pill:hover {
@@ -91,25 +110,37 @@
 }
 
 .fg-web-link {
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
   font-weight: 700;
-  color: #cbd5e1;
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 7px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .fg-web-link:hover {
   color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.5);
 }
 
 /* Main Stage */
 .fg-main {
   flex: 1;
-  padding: 26px 0 36px;
+  width: 100%;
+  padding: 24px 0 36px;
 }
 
 .fg-container {
+  width: 100%;
   max-width: 1220px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 18px;
 }
 
 .fg-top-strip {
@@ -117,15 +148,19 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 22px;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.fg-title-group {
+  min-width: 0;
 }
 
 .fg-event-pill {
   display: inline-block;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   color: #fbbf24;
   background: rgba(245, 158, 11, 0.14);
   border: 1px solid rgba(245, 158, 11, 0.36);
@@ -135,7 +170,7 @@
 }
 
 .fg-title-group h1 {
-  font-size: clamp(22px, 3vw, 32px);
+  font-size: clamp(21px, 3vw, 32px);
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -147,18 +182,20 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  max-width: 100%;
 }
 
 .fg-tab {
   background: rgba(255, 255, 255, 0.05);
   border: 1.5px solid rgba(255, 255, 255, 0.14);
   color: #cbd5e1;
-  padding: 8px 14px;
+  padding: 8px 13px;
   border-radius: 999px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.2s ease;
 }
 
@@ -174,48 +211,67 @@
 
 /* Main Split Grid */
 .fg-grid {
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
-  gap: 24px;
+  gap: 22px;
   align-items: start;
 }
 
-/* Slider Panel */
+/* Slider Panel — CRITICAL: min-width:0 & overflow:hidden prevent CSS Grid blowout on mobile */
 .fg-slider-panel {
-  background: rgba(15, 27, 52, 0.88);
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  background: rgba(15, 27, 52, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 20px;
-  padding: 22px;
+  padding: 20px;
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.35);
 }
 
 .fg-slider-viewport {
-  overflow: hidden;
   width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  position: relative;
 }
 
 .fg-slider-track {
   display: flex;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  width: 100%;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .fg-slide {
-  min-width: 100%;
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+  overflow: hidden;
 }
 
 .fg-slide-top {
+  width: 100%;
+  min-width: 0;
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 18px;
   align-items: start;
 }
 
 .fg-flyer-thumb {
+  display: block;
+  width: 100%;
+  max-width: 210px;
   position: relative;
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
   border-radius: 14px;
   overflow: hidden;
   padding: 0;
@@ -233,6 +289,7 @@
   width: 100%;
   height: auto;
   display: block;
+  object-fit: cover;
 }
 
 .fg-flyer-zoom {
@@ -240,20 +297,25 @@
   bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(8, 15, 30, 0.86);
+  background: rgba(8, 15, 30, 0.88);
   color: #ffffff;
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   white-space: nowrap;
+}
+
+.fg-slide-meta {
+  min-width: 0;
+  width: 100%;
 }
 
 .fg-mode-badge {
   display: inline-block;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -261,31 +323,35 @@
   border-radius: 999px;
   border: 1px solid;
   margin-bottom: 10px;
+  max-width: 100%;
 }
 
 .fg-slide-meta h2 {
-  font-size: clamp(24px, 2.6vw, 32px);
+  font-size: clamp(22px, 2.6vw, 31px);
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1.15;
   margin-bottom: 10px;
+  word-break: break-word;
 }
 
 .fg-meta-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
+  gap: 6px 14px;
   font-size: 13px;
   font-weight: 600;
   color: #e2e8f0;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .fg-inclusions {
+  width: 100%;
+  min-width: 0;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 12px;
-  padding: 14px 16px;
+  padding: 13px 14px;
 }
 
 .fg-inclusions-title {
@@ -294,22 +360,23 @@
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: #94a3b8;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
 }
 
 .fg-inclusions ul {
   list-style: none;
   display: grid;
-  gap: 7px;
+  gap: 6px;
 }
 
 .fg-inclusions li {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  font-size: 13.5px;
+  gap: 8px;
+  font-size: 13px;
   color: #f1f5f9;
   line-height: 1.4;
+  min-width: 0;
 }
 
 .fg-dot {
@@ -322,16 +389,19 @@
 
 /* Pricing Boxes */
 .fg-pricing-row {
+  width: 100%;
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
 .fg-price-box {
+  min-width: 0;
   background: rgba(8, 15, 30, 0.72);
   border: 1.5px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 13px 14px;
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
 }
@@ -344,12 +414,12 @@
 
 .fg-price-head {
   display: inline-block;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #ffffff;
   background: #c81e1e;
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: 6px;
   margin-bottom: 10px;
 }
@@ -364,42 +434,45 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: 12.5px;
   color: #cbd5e1;
+  flex-wrap: wrap;
 }
 
 .fg-price-lines strong {
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 900;
+  white-space: nowrap;
 }
 
 .fg-price-flat {
-  font-size: 24px;
+  font-size: 23px;
   font-weight: 900;
   letter-spacing: -0.02em;
 }
 
 /* Slider Controls */
 .fg-slider-controls {
-  margin-top: 18px;
+  margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .fg-nav-btn {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #ffffff;
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 10px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.2s;
 }
 
@@ -410,12 +483,14 @@
 .fg-dots {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .fg-dot-btn {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   border: none;
   background: rgba(255, 255, 255, 0.25);
@@ -425,27 +500,30 @@
 }
 
 .fg-dot-btn.active {
-  width: 24px;
+  width: 22px;
 }
 
 .fg-counter {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: #94a3b8;
-  margin-left: 6px;
+  margin-left: 4px;
 }
 
 /* Right Column: CRM Lead Capture Card */
 .fg-form-card {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
   background: #ffffff;
   color: #0f172a;
   border-radius: 20px;
-  padding: 24px 22px;
+  padding: 22px 20px;
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.38);
 }
 
 .fg-form-head {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .fg-form-pill {
@@ -462,7 +540,7 @@
 }
 
 .fg-form-head h3 {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 900;
   color: #0f172a;
   margin-bottom: 8px;
@@ -472,7 +550,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
@@ -501,6 +580,10 @@
   gap: 10px;
 }
 
+.fg-field {
+  min-width: 0;
+}
+
 .fg-field label {
   display: block;
   font-size: 11.5px;
@@ -512,11 +595,12 @@
 .fg-field input,
 .fg-field select {
   width: 100%;
+  max-width: 100%;
   padding: 10px 12px;
   border-radius: 9px;
   border: 1.5px solid #cbd5e1;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   color: #0f172a;
   background: #ffffff;
   outline: none;
@@ -537,7 +621,7 @@
   background: linear-gradient(135deg, #f37023 0%, #d95a11 100%);
   color: #ffffff;
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 10px 22px rgba(243, 112, 35, 0.34);
@@ -637,21 +721,23 @@
 
 /* Footer */
 .fg-footer {
+  width: 100%;
   background: rgba(8, 15, 30, 0.94);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding: 16px 0;
 }
 
 .fg-footer-inner {
+  width: 100%;
   max-width: 1220px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 18px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 13px;
+  font-size: 12.5px;
   color: #cbd5e1;
 }
 
@@ -665,21 +751,22 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(0, 0, 0, 0.88);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 16px;
 }
 
 .fg-lightbox-inner {
   position: relative;
-  max-width: 560px;
+  max-width: min(560px, 94vw);
   max-height: 92vh;
 }
 
 .fg-lightbox-inner img {
-  max-height: 88vh;
+  max-height: 86vh;
+  max-width: 100%;
   width: auto;
   border-radius: 14px;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
@@ -700,34 +787,113 @@
   cursor: pointer;
 }
 
-/* Responsive */
+/* Tablet & Small Laptop (<= 980px) */
 @media (max-width: 980px) {
   .fg-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
   }
-}
 
-@media (max-width: 680px) {
   .fg-call-pill {
     display: none;
   }
+}
+
+/* Mobile Phones (<= 680px) */
+@media (max-width: 680px) {
+  .fg-header-inner {
+    padding: 10px 12px;
+  }
+
+  .fg-brand img {
+    height: 32px;
+  }
+
+  .fg-brand-title {
+    font-size: 14px;
+  }
+
+  .fg-brand-sub {
+    font-size: 10px;
+  }
+
+  .fg-web-link {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .fg-main {
+    padding: 16px 0 28px;
+  }
+
+  .fg-container {
+    padding: 0 12px;
+  }
+
+  .fg-tabs {
+    gap: 6px;
+  }
+
+  .fg-tab {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  .fg-slider-panel {
+    padding: 14px 12px;
+    border-radius: 16px;
+  }
 
   .fg-slide-top {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 
   .fg-flyer-thumb {
+    width: 100%;
     max-width: 240px;
     margin: 0 auto;
   }
 
   .fg-pricing-row,
   .fg-row-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 
-  .fg-slider-panel,
   .fg-form-card {
-    padding: 18px 16px;
+    padding: 18px 14px;
+    border-radius: 16px;
+  }
+
+  /* Prevent iOS Safari input auto-zoom */
+  .fg-field input,
+  .fg-field select {
+    font-size: 16px;
+  }
+
+  .fg-slider-controls {
+    gap: 6px;
+  }
+
+  .fg-nav-btn {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+}
+
+/* Ultra-Compact Phones (<= 380px) */
+@media (max-width: 380px) {
+  .fg-flyer-thumb {
+    max-width: 200px;
+  }
+
+  .fg-counter {
+    display: none;
+  }
+
+  .fg-tab {
+    padding: 6px 9px;
+    font-size: 11.5px;
   }
 }

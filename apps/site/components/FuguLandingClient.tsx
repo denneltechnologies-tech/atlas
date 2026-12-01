@@ -155,7 +155,12 @@ export default function FuguLandingClient({
       {/* 1. Compact Brand Header */}
       <header className="fg-header">
         <div className="fg-header-inner">
-          <a href={MAIN_WEBSITE_URL} className="fg-brand" rel="noopener noreferrer">
+          <a
+            href={MAIN_WEBSITE_URL}
+            className="fg-brand"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <img src="/logo.png" alt="Sunseekers Tours" />
             <div>
               <span className="fg-brand-title">Sunseekers Tours</span>
