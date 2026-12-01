@@ -68,4 +68,44 @@ export class CreatePublicInquiryDto {
   @IsOptional()
   @IsString()
   message?: string;
+
+  @ApiPropertyOptional({ description: 'WhatsApp number (if different or provided)' })
+  @IsOptional()
+  @IsString()
+  whatsapp?: string;
+
+  @ApiPropertyOptional({ description: 'Campaign name or offer title' })
+  @IsOptional()
+  @IsString()
+  campaign?: string;
+
+  @ApiPropertyOptional({ description: 'Landing page slug or identifier' })
+  @IsOptional()
+  @IsString()
+  landingPage?: string;
+
+  @ApiPropertyOptional({ description: 'Lead source hint (WEBSITE, FACEBOOK, INSTAGRAM, WHATSAPP, GOOGLE, EMAIL, REFERRAL, PARTNER)' })
+  @IsOptional()
+  @IsString()
+  leadSource?: string;
+
+  @ApiPropertyOptional({ description: 'Estimated budget range' })
+  @IsOptional()
+  @IsString()
+  budget?: string;
+
+  @ApiPropertyOptional({ description: 'UTM source parameter' })
+  @IsOptional()
+  @IsString()
+  utmSource?: string;
+
+  @ApiPropertyOptional({ description: 'UTM medium parameter' })
+  @IsOptional()
+  @IsString()
+  utmMedium?: string;
+
+  @ApiPropertyOptional({ description: 'UTM campaign parameter' })
+  @IsOptional()
+  @IsString()
+  utmCampaign?: string;
 }

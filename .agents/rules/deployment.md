@@ -21,6 +21,7 @@
 - **Web CRM**: `https://sunseekers-crm-69-62-106-189.sslip.io` (Port 3001)
 - **Admin Portal**: `https://sunseekers-admin-69-62-106-189.sslip.io` (Port 3003)
 - **Public Website**: `https://sunseekers-site-69-62-106-189.sslip.io` (Port 3002)
+- **Campaign Landing Page**: `https://sunseekers-offer-69-62-106-189.sslip.io` (Port 3002, host-routed to `/campaign`)
 - **Backend API**: `https://sunseekers-api-69-62-106-189.sslip.io` (Port 3000)
 
 ## Automatic Deployment Webhook

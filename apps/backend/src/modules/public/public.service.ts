@@ -187,6 +187,20 @@ export class PublicService {
     }));
   }
 
+  private resolveLeadSource(hint?: string, utmSource?: string): LeadSource {
+    const raw = (hint || utmSource || '').trim().toUpperCase();
+    if (!raw) return LeadSource.WEBSITE;
+    if (raw.includes('FACEBOOK') || raw === 'FB') return LeadSource.FACEBOOK;
+    if (raw.includes('INSTAGRAM') || raw === 'IG') return LeadSource.INSTAGRAM;
+    if (raw.includes('WHATSAPP') || raw === 'WA') return LeadSource.WHATSAPP;
+    if (raw.includes('GOOGLE') || raw === 'SEM' || raw === 'PPC') return LeadSource.GOOGLE;
+    if (raw.includes('EMAIL') || raw.includes('NEWSLETTER')) return LeadSource.EMAIL;
+    if (raw.includes('REFERRAL') || raw === 'REF') return LeadSource.REFERRAL;
+    if (raw.includes('PARTNER')) return LeadSource.PARTNER;
+    if (raw in LeadSource) return LeadSource[raw as keyof typeof LeadSource];
+    return LeadSource.WEBSITE;
+  }
+
   async createInquiry(dto: CreatePublicInquiryDto) {
     const nameParts = (dto.fullName || '').trim().split(' ');
     const firstName = nameParts[0] || 'Web';
@@ -198,9 +212,24 @@ export class PublicService {
       phone: dto.phone,
     });
 
-    const tags = [dto.serviceType.toUpperCase(), 'WEBSITE_REQUEST'];
+    const isLandingPage = Boolean(dto.landingPage);
+    const tags = [
+      dto.serviceType.toUpperCase(),
+      isLandingPage ? 'LANDING_PAGE' : 'WEBSITE_REQUEST',
+    ];
+    if (dto.landingPage) {
+      tags.push(`CAMPAIGN_${dto.landingPage.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`);
+    }
     if (dto.category) tags.push(dto.category);
+    if (dto.utmSource) tags.push(`UTM_${dto.utmSource.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`);
     if (dup.isDuplicate) tags.push('EXISTING_CUSTOMER');
+
+    const campaignLabel =
+      dto.campaign?.trim() ||
+      dto.utmCampaign?.trim() ||
+      (dto.landingPage ? `Landing: ${dto.landingPage}` : `Website ${dto.serviceType}`);
+
+    const resolvedSource = this.resolveLeadSource(dto.leadSource, dto.utmSource);
 
     const lead = await this.prisma.lead.create({
       data: {
@@ -208,29 +237,44 @@ export class PublicService {
         lastName,
         email: dto.email,
         phone: dto.phone,
-        source: LeadSource.WEBSITE,
+        whatsapp: dto.whatsapp || dto.phone,
+        source: resolvedSource,
         stage: LeadStage.NEW,
         destination: dto.destination || undefined,
         interestedTour: dto.interestedTour || undefined,
-        campaign: `Website ${dto.serviceType}`,
+        campaign: campaignLabel,
+        leadScore: isLandingPage ? 35 : 20,
         customerId: dup.existingCustomerId,
         assignedUserId: dup.assignedStaffId,
-        tags,
+        tags: Array.from(new Set(tags)),
         notes: {
           create: {
             content: [
-              `🌐 Service Requested: ${dto.serviceType}`,
+              isLandingPage
+                ? `🎯 Campaign Landing Page Lead: ${campaignLabel}`
+                : `🌐 Service Requested: ${dto.serviceType}`,
               dup.isDuplicate
                 ? `⚠️ Note: Match found with existing customer record (${dup.existingCustomerName})`
                 : null,
+              dto.landingPage ? `🔗 Landing Page: ${dto.landingPage}` : null,
               dto.destination ? `📍 Destination: ${dto.destination}` : null,
-              dto.interestedTour ? `🎒 Tour: ${dto.interestedTour}` : null,
-              dto.startDate ? `📅 Start / Check-in: ${dto.startDate}` : null,
+              dto.interestedTour ? `🎒 Offer / Tour: ${dto.interestedTour}` : null,
+              dto.startDate ? `📅 Start / Preferred Date: ${dto.startDate}` : null,
               dto.endDate ? `📅 End / Check-out: ${dto.endDate}` : null,
-              dto.category ? `🏷️ Category / Room / Class: ${dto.category}` : null,
-              dto.guests ? `👥 Guests / Passengers: ${dto.guests}` : null,
+              dto.category ? `🏷️ Package / Tier: ${dto.category}` : null,
+              dto.guests ? `👥 Guests / Travelers: ${dto.guests}` : null,
+              dto.budget ? `💰 Budget: ${dto.budget}` : null,
               dto.pickupLocation ? `🛫 Pickup / Origin: ${dto.pickupLocation}` : null,
               dto.dropoffLocation ? `🛬 Dropoff / Destination: ${dto.dropoffLocation}` : null,
+              dto.utmSource || dto.utmMedium || dto.utmCampaign
+                ? `📊 Attribution: ${[
+                    dto.utmSource ? `source=${dto.utmSource}` : null,
+                    dto.utmMedium ? `medium=${dto.utmMedium}` : null,
+                    dto.utmCampaign ? `campaign=${dto.utmCampaign}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' | ')}`
+                : null,
               dto.message ? `💬 Message: ${dto.message}` : null,
             ]
               .filter(Boolean)

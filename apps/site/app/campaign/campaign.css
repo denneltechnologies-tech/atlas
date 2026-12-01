@@ -1,0 +1,814 @@
+/* ==========================================================================
+   Sunseekers Tours — Standalone Campaign Offer Landing Page
+   ========================================================================== */
+
+.lp-shell {
+  min-height: 100vh;
+  background: #f8faf9;
+  color: #0f172a;
+}
+
+/* Minimal Distraction-Free Top Bar */
+.lp-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(9, 18, 14, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lp-topbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lp-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.lp-brand-link img {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
+.lp-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.lp-brand-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.lp-brand-sub {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4ade80;
+}
+
+.lp-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lp-trust-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(0, 135, 68, 0.22);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  color: #bbf7d0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lp-phone-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.lp-phone-link:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.lp-site-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #cbd5e1;
+  padding: 6px 10px;
+}
+
+.lp-site-link:hover {
+  color: #f37023;
+}
+
+/* Split Conversion Hero */
+.lp-hero {
+  position: relative;
+  overflow: hidden;
+  background: #09120e;
+  color: #ffffff;
+  padding: 52px 0 68px;
+}
+
+.lp-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.28;
+  transform: scale(1.03);
+}
+
+.lp-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(6, 18, 12, 0.96) 0%,
+    rgba(9, 28, 18, 0.88) 52%,
+    rgba(9, 18, 14, 0.82) 100%
+  );
+}
+
+.lp-hero-grid {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.lp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(243, 112, 35, 0.18);
+  border: 1px solid rgba(243, 112, 35, 0.45);
+  color: #fdba74;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.lp-hero h1 {
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  margin-bottom: 16px;
+}
+
+.lp-hero-subtitle {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #d1fae5;
+  opacity: 0.92;
+  margin-bottom: 22px;
+  max-width: 580px;
+}
+
+.lp-offer-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: 24px;
+}
+
+.lp-offer-price {
+  font-size: 17px;
+  font-weight: 800;
+  color: #fbbf24;
+}
+
+.lp-offer-meta {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.lp-highlights {
+  list-style: none;
+  display: grid;
+  gap: 11px;
+  margin-bottom: 28px;
+}
+
+.lp-highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14.5px;
+  color: #f1f5f9;
+  line-height: 1.45;
+}
+
+.lp-check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #008744;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  margin-top: 1px;
+}
+
+.lp-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.lp-stat-box strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.lp-stat-box span {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* Lead Capture Card */
+.lp-form-card {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 18px;
+  padding: 28px 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.lp-form-header {
+  margin-bottom: 18px;
+}
+
+.lp-form-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #008744;
+  background: #ecfdf5;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.lp-form-header h2 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+
+.lp-form-header p {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.lp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.lp-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lp-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 5px;
+}
+
+.lp-field input,
+.lp-field select,
+.lp-field textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  font-family: inherit;
+  font-size: 14px;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.lp-field input:focus,
+.lp-field select:focus,
+.lp-field textarea:focus {
+  border-color: #008744;
+  box-shadow: 0 0 0 3px rgba(0, 135, 68, 0.14);
+}
+
+.lp-submit-btn {
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 11px;
+  border: none;
+  background: linear-gradient(135deg, #f37023 0%, #e05e13 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(243, 112, 35, 0.34);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.lp-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(243, 112, 35, 0.42);
+}
+
+.lp-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.lp-form-footnote {
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.lp-error-box {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Success State */
+.lp-success-box {
+  text-align: center;
+  padding: 16px 8px;
+}
+
+.lp-success-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #008744;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 900;
+  margin-bottom: 12px;
+}
+
+.lp-success-box h3 {
+  font-size: 21px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.lp-success-box p {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.lp-ref-pill {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #006837;
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+.lp-whatsapp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 10px;
+  background: #16a34a;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.lp-whatsapp-btn:hover {
+  background: #15803d;
+}
+
+.lp-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+/* Content Sections */
+.lp-section {
+  padding: 64px 0;
+}
+
+.lp-section-alt {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.lp-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.lp-section-head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 38px;
+}
+
+.lp-section-eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #008744;
+  margin-bottom: 8px;
+}
+
+.lp-section-head h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+.lp-section-head p {
+  font-size: 15px;
+  color: #64748b;
+}
+
+/* Package Tiers Grid */
+.lp-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.lp-tier-card {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  text-align: left;
+}
+
+.lp-tier-card:hover {
+  border-color: #008744;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+}
+
+.lp-tier-card.active {
+  border-color: #008744;
+  background: #f0fdf4;
+  box-shadow: 0 12px 28px rgba(0, 135, 68, 0.12);
+}
+
+.lp-tier-duration {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #008744;
+  background: #dcfce7;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.lp-tier-card h3 {
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.lp-tier-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f37023;
+  margin-bottom: 10px;
+}
+
+.lp-tier-summary {
+  font-size: 13.5px;
+  color: #475569;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.lp-tier-cta {
+  font-size: 13px;
+  font-weight: 800;
+  color: #008744;
+}
+
+/* Inclusions Grid */
+.lp-inclusions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.lp-inclusion-card {
+  background: #f8faf9;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px 20px;
+}
+
+.lp-inclusion-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #008744;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.lp-inclusion-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.lp-inclusion-card p {
+  font-size: 13.5px;
+  color: #475569;
+  line-height: 1.55;
+}
+
+/* Other Active Campaigns Strip */
+.lp-offers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lp-offer-card {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.lp-offer-card:hover {
+  transform: translateY(-2px);
+  border-color: #008744;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+}
+
+.lp-offer-card.current {
+  border-color: #f37023;
+  box-shadow: 0 0 0 2px rgba(243, 112, 35, 0.16);
+}
+
+.lp-offer-card-img {
+  height: 130px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.lp-offer-card-body {
+  padding: 14px 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.lp-offer-card-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: #008744;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.lp-offer-card-body h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.lp-offer-card-link {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f37023;
+}
+
+/* FAQ */
+.lp-faq-list {
+  max-width: 780px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+.lp-faq-item {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.lp-faq-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 18px 20px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.lp-faq-answer {
+  padding: 0 20px 18px;
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.6;
+}
+
+/* Minimal Conversion Footer */
+.lp-footer {
+  background: #09120e;
+  color: #cbd5e1;
+  padding: 36px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lp-footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.lp-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.lp-footer-links a {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.lp-footer-links a:hover {
+  color: #f37023;
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .lp-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .lp-tiers-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-inclusions-grid,
+  .lp-offers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-trust-chip,
+  .lp-site-link {
+    display: none;
+  }
+
+  .lp-hero {
+    padding: 32px 0 48px;
+  }
+
+  .lp-form-card {
+    padding: 22px 18px;
+  }
+
+  .lp-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-inclusions-grid,
+  .lp-offers-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-stats-row {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+}
