@@ -101,19 +101,19 @@ async function main(): Promise<void> {
     isPublic?: boolean;
   }[] = [
     // General
-    { key: 'site_name', group: 'general', value: 'Sunseekers Tours', description: 'Public site name', isPublic: true },
-    { key: 'tagline', group: 'general', value: 'Discover Ghana & the World', description: 'Short site tagline', isPublic: true },
-    { key: 'site_description', group: 'general', value: 'Sunseekers Tours & Travel — curated Ghana and international tour packages.', description: 'SEO/meta site description', isPublic: true },
+    { key: 'site_name', group: 'general', value: 'Atlas GSA Ghana Limited', description: 'Public site name', isPublic: true },
+    { key: 'tagline', group: 'general', value: 'Official GSA Representation for ASKY Airlines in Ghana', description: 'Short site tagline', isPublic: true },
+    { key: 'site_description', group: 'general', value: 'Atlas GSA Ghana Limited — Official representation for ASKY Airlines in Ghana. No. 9 Farrar Avenue, opposite Trust Towers, Adabraka, Accra.', description: 'SEO/meta site description', isPublic: true },
     { key: 'site_logo_url', group: 'general', value: '', description: 'URL of the site logo image', isPublic: true },
     { key: 'currency', group: 'general', value: 'GHS', description: 'Default currency symbol/code for the site', isPublic: true },
     // Navigation
     { key: 'nav_menus', group: 'navigation', valueJson: { nav_menus: navMenus }, description: 'Public website top navigation menu items (array of {label, href})', isPublic: true },
     { key: 'footer_menus', group: 'navigation', valueJson: { footer_menus: [{ label: 'About Us', href: '/about' }, { label: 'Contact', href: '/contact' }, { label: 'Privacy Policy', href: '/privacy' }, { label: 'Terms', href: '/terms' }] }, description: 'Public website footer links (array of {label, href})', isPublic: true },
     // Contact
-    { key: 'contact_phone', group: 'contact', value: '+233 20 123 4567', description: 'Main contact phone number', isPublic: true },
-    { key: 'contact_email', group: 'contact', value: 'bookings@sunseekers.example', description: 'Main contact / booking email', isPublic: true },
-    { key: 'contact_address', group: 'contact', value: 'Accra, Ghana', description: 'Office / physical address', isPublic: true },
-    { key: 'contact_whatsapp', group: 'contact', value: '+233 20 123 4567', description: 'WhatsApp number for inquiries', isPublic: true },
+    { key: 'contact_phone', group: 'contact', value: '+233 302 240 442 / +233 543 417 800', description: 'Main ASKY Accra contact phone numbers', isPublic: true },
+    { key: 'contact_email', group: 'contact', value: 'acckpcto@flyasky.com', description: 'Main ASKY Accra contact / booking email', isPublic: true },
+    { key: 'contact_address', group: 'contact', value: 'ASKY Accra Office: No. 9 Farrar Avenue, opposite Trust Towers, Adabraka, Accra | Atlas Group Ghana: Independence Ave, Accra (+233 23 744 6822)', description: 'Office / physical address', isPublic: true },
+    { key: 'contact_whatsapp', group: 'contact', value: '+233 543 417 800', description: 'WhatsApp number for inquiries', isPublic: true },
     // Social
     { key: 'social_facebook', group: 'social', value: 'https://facebook.com/', description: 'Facebook profile URL', isPublic: true },
     { key: 'social_instagram', group: 'social', value: 'https://instagram.com/', description: 'Instagram profile URL', isPublic: true },

@@ -1,46 +1,47 @@
-# Git and Server Deployment Rules
+# Git and Server Deployment Rules (Atlas GSA)
 
 ## Git Repository
-- **Remote**: `origin` (`https://github.com/sunseekerstours/crm-app-website.git`)
+- **Remote**: `origin` (`https://github.com/denneltechnologies-tech/atlas.git`)
 - **Default Production Branch**: `main`
 
 ## Production Server & VPS Access
 - **Deployment Platform**: Dokploy
+- **Dokploy Project Name**: `Atlas GSA` (`projectId: wVFOiJS8fh3INdIQdr9Wi`, `environmentId: Mm1ZDlyvYtRHWXWzJfFLL`)
 - **Server IP**: `69.62.106.189`
-- **SSH User & Host**: `root@69.62.106.189` (pre-authenticated via local SSH key `~/.ssh/id_ed25519` on the user's Windows machine)
+- **SSH User & Host**: `root@69.62.106.189` (key auth via `~/.ssh/id_ed25519` or password `Kissinger2026@`)
 - **Direct SSH Test Command**:
   ```powershell
   ssh.exe root@69.62.106.189 "uptime"
   ```
 - **Dokploy Dashboard**: `http://69.62.106.189:3000`
-- **Dokploy App Name**: `sunseekers-crm-75eab8`
-- **Dokploy Compose Project Directory on VPS**: `/etc/dokploy/compose/sunseekers-crm-75eab8/code`
-- **Compose Project Name**: `sunseekers-crm`
+- **Dokploy Compose ID**: `atlas_gsa_compose_2026`
+- **Dokploy App Name**: `atlas-gsa-84c2f1`
+- **Dokploy Compose Project Directory on VPS**: `/etc/dokploy/compose/atlas-gsa-84c2f1/code`
+- **Compose Project Name**: `atlas-gsa`
 
 ## Services & Hosted Domains
-- **Web CRM**: `https://sunseekers-crm-69-62-106-189.sslip.io` (Port 3001)
-- **Admin Portal**: `https://sunseekers-admin-69-62-106-189.sslip.io` (Port 3003)
-- **Public Website**: `https://sunseekers-site-69-62-106-189.sslip.io` (Port 3002)
-- **Campaign Landing Page**: `https://sunseekers-offer-69-62-106-189.sslip.io` (Port 3002, host-routed to `/campaign`)
-- **Backend API**: `https://sunseekers-api-69-62-106-189.sslip.io` (Port 3000)
+- **Web Workspace**: `https://atlas-crm-69-62-106-189.sslip.io` (Port 3001)
+- **Admin Portal**: `https://atlas-admin-69-62-106-189.sslip.io` (Port 3003)
+- **Public Website**: `https://atlas-site-69-62-106-189.sslip.io` (Port 3002)
+- **Campaign Landing Page**: `https://atlas-offer-69-62-106-189.sslip.io` (Port 3002)
+- **Backend API**: `https://atlas-api-69-62-106-189.sslip.io` (Port 3000)
 
 ## Automatic Deployment Webhook
 - **Webhook Endpoint**:
-  `http://69.62.106.189:3000/api/deploy/compose/sst_deploy_9f2a74c18e3d489b9101d2`
+  `http://69.62.106.189:3000/api/deploy/compose/atlas_deploy_84c2f1a9e3b74d2c9105f6`
 - **GitHub Actions Workflow**: `.github/workflows/deploy.yml` triggers this webhook automatically on every `git push` to `main`.
-- **Manual Webhook Trigger (via cURL or PowerShell)**:
+- **Manual Webhook Trigger (via PowerShell / cURL)**:
   ```powershell
-  curl.exe -s -X POST -H "Content-Type: application/json" -H "x-github-event: push" -d '{\"ref\":\"refs/heads/main\"}' "http://69.62.106.189:3000/api/deploy/compose/sst_deploy_9f2a74c18e3d489b9101d2"
+  curl.exe -s -X POST -H "Content-Type: application/json" -H "x-github-event: push" -d '{\"ref\":\"refs/heads/main\"}' "http://69.62.106.189:3000/api/deploy/compose/atlas_deploy_84c2f1a9e3b74d2c9105f6"
   ```
 
 ## Direct Server Rebuild & Deploy Command (Fallback)
-If you ever need to directly deploy via SSH without waiting for Dokploy:
 ```powershell
-ssh.exe root@69.62.106.189 "cd /etc/dokploy/compose/sunseekers-crm-75eab8/code && git pull origin main && docker compose --env-file ../.env -p sunseekers-crm -f docker-compose.prod.yml up -d --build"
+ssh.exe root@69.62.106.189 "cd /etc/dokploy/compose/atlas-gsa-84c2f1/code && git pull origin main && docker compose --env-file ../.env -p atlas-gsa -f docker-compose.prod.yml up -d --build"
 ```
 
 ## Protocol for Every Session
-1. Check types with `npx tsc --noEmit` on affected workspaces (`apps/web`, `apps/admin`, `apps/backend`).
+1. Check types with `npx --workspace=@sunseekers/web tsc --noEmit`, `npx --workspace=@sunseekers/admin tsc --noEmit`, and `npm run build --workspace=@sunseekers/backend`.
 2. Stage and commit with `git add` and `git commit`.
 3. Push to `main` with `git push origin main`.
-4. Trigger the Dokploy deploy webhook (or let GitHub Actions do it), or directly SSH and run `docker compose up -d --build`.
+4. Trigger the Dokploy deploy webhook (or let `.github/workflows/deploy.yml` trigger it automatically).

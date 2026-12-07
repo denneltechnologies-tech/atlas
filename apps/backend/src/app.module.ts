@@ -42,6 +42,9 @@ import { JetpackCrmModule } from '@app/modules/jetpack-crm/jetpack-crm.module';
 import { TelegramModule } from '@app/modules/telegram/telegram.module';
 import { MailModule } from '@app/modules/mail/mail.module';
 import { ReportsModule } from '@app/modules/reports/reports.module';
+import { ContactsModule } from '@app/modules/contacts/contacts.module';
+import { ExpendituresModule } from '@app/modules/expenditures/expenditures.module';
+import { PoliciesModule } from '@app/modules/policies/policies.module';
 import { JwtAuthGuard } from '@app/common/guards/jwt-auth.guard';
 import { PermissionsGuard } from '@app/common/guards/permissions.guard';
 import { TransformInterceptor } from '@app/common/interceptors/transform.interceptor';
@@ -91,6 +94,9 @@ import { AllExceptionsFilter } from '@app/common/filters/all-exceptions.filter';
     TelegramModule,
     MailModule,
     ReportsModule,
+    ContactsModule,
+    ExpendituresModule,
+    PoliciesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

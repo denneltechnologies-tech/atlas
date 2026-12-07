@@ -1,28 +1,24 @@
-name: sunseekers-crm
+name: atlas-gsa
 
 # Dokploy builds compose domain service URLs as http://<appName>:<port>, where
 # appName is the single hostname it knows for this project. The proxy below
 # answers to that hostname and fans out to the four services by port, so the
 # Domains tab in Dokploy is the single source of truth for routing.
-#
-# DOKPLOY_APPNAME must match the compose appName in the Dokploy database. If
-# the service is ever recreated and Dokploy issues a new random suffix, update
-# it here (and redeploy) or the domains will stop resolving.
-x-dokploy-appname: &dokployAppName sunseekers-crm-75eab8
+x-dokploy-appname: &dokployAppName atlas-gsa-84c2f1
 
 services:
   db:
     image: postgres:16-alpine
-    container_name: sunseekers-db
+    container_name: atlas-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-sunseekers}
+      POSTGRES_USER: ${POSTGRES_USER:-atlas}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
-      POSTGRES_DB: ${POSTGRES_DB:-sunseekers}
+      POSTGRES_DB: ${POSTGRES_DB:-atlas}
     volumes:
-      - sunseekers_pgdata:/var/lib/postgresql/data
+      - atlas_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sunseekers} -d ${POSTGRES_DB:-sunseekers}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-atlas} -d ${POSTGRES_DB:-atlas}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -31,10 +27,10 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: sunseekers-redis
+    container_name: atlas-redis
     restart: unless-stopped
     volumes:
-      - sunseekers_redis_data:/data
+      - atlas_redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -47,18 +43,20 @@ services:
     build:
       context: .
       dockerfile: apps/backend/Dockerfile
-    container_name: sunseekers-backend
+    container_name: atlas-backend
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+    volumes:
+      - atlas_uploads:/app/apps/backend/uploads
     environment:
       NODE_ENV: production
       PORT: 3000
       API_PREFIX: api/v1
-      DATABASE_URL: postgresql://${POSTGRES_USER:-sunseekers}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-sunseekers}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-atlas}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-atlas}?schema=public
       REDIS_HOST: redis
       REDIS_PORT: 6379
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET is required}
@@ -66,8 +64,8 @@ services:
       JWT_ACCESS_TTL: 900
       JWT_REFRESH_TTL: 604800
       BCRYPT_SALT_ROUNDS: 10
-      CORS_ORIGINS: https://sunseekers-crm-69-62-106-189.sslip.io,https://sunseekers-admin-69-62-106-189.sslip.io,https://sunseekers-site-69-62-106-189.sslip.io,https://sunseekers-offer-69-62-106-189.sslip.io,http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@sunseeker.local}
+      CORS_ORIGINS: https://atlas-crm-69-62-106-189.sslip.io,https://atlas-admin-69-62-106-189.sslip.io,https://atlas-site-69-62-106-189.sslip.io,https://atlas-offer-69-62-106-189.sslip.io,http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@atlasgsa.local}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       AUTOMATION_ENABLED: "true"
       AUTOMATION_INTERVAL_MS: "3600000"
@@ -75,7 +73,7 @@ services:
       AUTOMATION_STALE_LEAD_DAYS: "7"
       AUTOMATION_INVOICE_OVERDUE_DAYS: "1"
       JETPACK_CRM_ENABLED: ${JETPACK_CRM_ENABLED:-false}
-      JETPACK_CRM_ENDPOINT: ${JETPACK_CRM_ENDPOINT:-https://sunseekerstours.com/zbs_api/}
+      JETPACK_CRM_ENDPOINT: ${JETPACK_CRM_ENDPOINT:-}
       JETPACK_CRM_API_KEY: ${JETPACK_CRM_API_KEY:-}
       JETPACK_CRM_API_SECRET: ${JETPACK_CRM_API_SECRET:-}
       JETPACK_CRM_SYNC_LIMIT: ${JETPACK_CRM_SYNC_LIMIT:-200}
@@ -87,8 +85,8 @@ services:
       SMTP_SECURE: ${SMTP_SECURE:-false}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
-      SMTP_FROM: ${SMTP_FROM:-Sunseekers Tours <noreply@sunseekerstours.com>}
-      SMTP_REPLY_TO: ${SMTP_REPLY_TO:-}
+      SMTP_FROM: ${SMTP_FROM:-Atlas GSA Ghana <acckpcto@flyasky.com>}
+      SMTP_REPLY_TO: ${SMTP_REPLY_TO:-acckpcto@flyasky.com}
     networks:
       - default
       - dokploy-network
@@ -98,15 +96,15 @@ services:
       context: .
       dockerfile: apps/admin/Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: https://sunseekers-api-69-62-106-189.sslip.io/api/v1
-    container_name: sunseekers-admin
+        NEXT_PUBLIC_API_URL: https://atlas-api-69-62-106-189.sslip.io/api/v1
+    container_name: atlas-admin
     restart: unless-stopped
     depends_on:
       - backend
     environment:
       NODE_ENV: production
       PORT: 3003
-      NEXT_PUBLIC_API_URL: https://sunseekers-api-69-62-106-189.sslip.io/api/v1
+      NEXT_PUBLIC_API_URL: https://atlas-api-69-62-106-189.sslip.io/api/v1
     networks:
       - default
       - dokploy-network
@@ -116,15 +114,15 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: https://sunseekers-api-69-62-106-189.sslip.io/api/v1
-    container_name: sunseekers-crm
+        NEXT_PUBLIC_API_URL: https://atlas-api-69-62-106-189.sslip.io/api/v1
+    container_name: atlas-crm
     restart: unless-stopped
     depends_on:
       - backend
     environment:
       NODE_ENV: production
       PORT: 3001
-      NEXT_PUBLIC_API_URL: https://sunseekers-api-69-62-106-189.sslip.io/api/v1
+      NEXT_PUBLIC_API_URL: https://atlas-api-69-62-106-189.sslip.io/api/v1
     networks:
       - default
       - dokploy-network
@@ -134,25 +132,22 @@ services:
       context: .
       dockerfile: apps/site/Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: https://sunseekers-api-69-62-106-189.sslip.io/api/v1
-    container_name: sunseekers-site
+        NEXT_PUBLIC_API_URL: https://atlas-api-69-62-106-189.sslip.io/api/v1
+    container_name: atlas-site
     restart: unless-stopped
     depends_on:
       - backend
     environment:
       NODE_ENV: production
       PORT: 3002
-      NEXT_PUBLIC_API_URL: https://sunseekers-api-69-62-106-189.sslip.io/api/v1
+      NEXT_PUBLIC_API_URL: https://atlas-api-69-62-106-189.sslip.io/api/v1
     networks:
       - default
       - dokploy-network
 
-  # Single entrypoint for all four public domains.
-  # Exposes 3000 (api), 3001 (crm), 3002 (site), 3003 (admin) and answers to
-  # the Dokploy appName so the Domains tab generates working config.
   proxy:
     image: nginx:1.27-alpine
-    container_name: sunseekers-proxy
+    container_name: atlas-proxy
     restart: unless-stopped
     depends_on:
       - backend
@@ -177,8 +172,9 @@ services:
       start_period: 10s
 
 volumes:
-  sunseekers_pgdata:
-  sunseekers_redis_data:
+  atlas_pgdata:
+  atlas_redis_data:
+  atlas_uploads:
 
 networks:
   dokploy-network:

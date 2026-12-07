@@ -16,4 +16,4 @@ jobs:
             -H "Content-Type: application/json" \
             -H "x-github-event: push" \
             -d '{"ref":"refs/heads/main"}' \
-            http://69.62.106.189:3000/api/deploy/compose/sst_deploy_9f2a74c18e3d489b9101d2
+            http://69.62.106.189:3000/api/deploy/compose/atlas_deploy_84c2f1a9e3b74d2c9105f6

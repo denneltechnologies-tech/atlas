@@ -24,6 +24,7 @@ export const Permission = {
   COMPANY_UPDATE: 'companies.update',
   COMPANY_DELETE: 'companies.delete',
 
+  CONTACT_VIEW: 'contacts.view',
   CONTACT_CREATE: 'contacts.create',
   CONTACT_UPDATE: 'contacts.update',
   CONTACT_DELETE: 'contacts.delete',
@@ -162,6 +163,14 @@ export const Permission = {
   PRODUCT_CREATE: 'products.create',
   PRODUCT_UPDATE: 'products.update',
   PRODUCT_DELETE: 'products.delete',
+
+  EXPENDITURE_VIEW: 'expenditures.view',
+  EXPENDITURE_CREATE: 'expenditures.create',
+  EXPENDITURE_APPROVE: 'expenditures.approve',
+  EXPENDITURE_DELETE: 'expenditures.delete',
+
+  POLICY_VIEW: 'policies.view',
+  POLICY_MANAGE: 'policies.manage',
 } as const;
 
 export type PermissionKey = (typeof Permission)[keyof typeof Permission];

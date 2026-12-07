@@ -9,14 +9,17 @@ import { useNotifications } from '@/lib/notifications-context';
 
 const NAV = [
   { href: '/', label: 'Dashboard', exact: true, icon: '📊' },
+  { href: '/hr', label: 'HR & Staff', icon: '🧑‍💼' },
+  { href: '/contacts', label: 'Contacts', icon: '📇' },
+  { href: '/expenditures', label: 'Expenditures & Tx', icon: '💸' },
+  { href: '/policies', label: 'Company Policies', icon: '📜' },
+  { href: '/reports', label: 'Reports & Finance', icon: '📑' },
+  { href: '/analytics', label: 'Analytical Tools', icon: '📉' },
   { href: '/customers', label: 'Customers', icon: '👥' },
   { href: '/leads', label: 'Leads', icon: '🎯' },
   { href: '/deals', label: 'Sales Stages (Deals)', icon: '💼' },
   { href: '/reports/weekly-sales', label: 'Weekly Sales Report', icon: '📈', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SALES_AGENT'] },
   { href: '/bookings', label: 'Bookings', icon: '✈️' },
-  { href: '/tours', label: 'Customised Tours & Ops', icon: '🗺️' },
-  { href: '/fleet', label: 'Fleet Management', icon: '🚌' },
-  { href: '/qr-codes', label: 'QR Code Studio', icon: '📱' },
   { href: '/invoices', label: 'Invoices & Quotes', icon: '🧾' },
   { href: '/payments', label: 'Payments', icon: '💳' },
   { href: '/notifications', label: 'Notifications', icon: '🔔', isNotification: true },
@@ -200,6 +203,29 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         >
           Sign out
         </button>
+
+        <div
+          style={{
+            margin: '12px 12px 16px',
+            padding: '10px',
+            borderRadius: '8px',
+            background: 'rgba(255,255,255,0.04)',
+            border: '1px solid rgba(255,255,255,0.08)',
+            fontSize: '10.5px',
+            color: '#94a3b8',
+            lineHeight: 1.45,
+          }}
+        >
+          <div style={{ color: '#86efac', fontWeight: 700, marginBottom: '3px' }}>
+            Atlas GSA Ghana Limited
+          </div>
+          <div>ASKY Accra: No. 9 Farrar Ave, Adabraka</div>
+          <div>+233 302 240 442 / +233 543 417 800</div>
+          <div>acckpcto@flyasky.com</div>
+          <div style={{ marginTop: '4px', color: '#cbd5e1' }}>
+            Atlas Group Ghana: Independence Ave (+233 23 744 6822)
+          </div>
+        </div>
       </aside>
 
       {/* Main Content Pane with Mobile Topbar */}

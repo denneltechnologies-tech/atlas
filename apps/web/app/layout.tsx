@@ -3,8 +3,8 @@ import './globals.css';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'Sunseekers Travel | Staff CRM',
-  description: 'Sunseekers Travel Management Platform — Staff CRM',
+  title: 'Atlas GSA Ghana Limited | ASKY Airlines Workspace',
+  description: 'Atlas GSA Ghana Limited — Official ASKY Airlines Representation Operations & Commercial Platform',
 };
 
 export const viewport: Viewport = {

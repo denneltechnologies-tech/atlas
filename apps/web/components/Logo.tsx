@@ -22,7 +22,7 @@ export default function Logo({
     >
       <img
         src="/logo.png"
-        alt="Sunseekers Tours"
+        alt="Atlas GSA Ghana Limited"
         style={{
           height: `${height}px`,
           width: 'auto',
@@ -41,19 +41,19 @@ export default function Logo({
               lineHeight: 1.1,
             }}
           >
-            Sunseekers
+            Atlas GSA
           </span>
           <span
             style={{
-              fontSize: '13px',
+              fontSize: '12px',
               fontWeight: '800',
               color: '#22c55e',
-              letterSpacing: '0.8px',
+              letterSpacing: '0.7px',
               lineHeight: 1.1,
               textTransform: 'uppercase',
             }}
           >
-            Tours CRM
+            Ghana Limited
           </span>
           <span
             style={{
@@ -63,7 +63,7 @@ export default function Logo({
               marginTop: '1px',
             }}
           >
-            ...Memories Forever
+            ASKY Airlines Rep • Accra
           </span>
         </div>
       )}

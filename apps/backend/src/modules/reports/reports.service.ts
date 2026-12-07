@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import * as XLSX from 'xlsx';
+import PDFDocument from 'pdfkit';
 import { PrismaService } from '@app/prisma/prisma.service';
 import { AuditService } from '@app/modules/audit/audit.service';
 import { NotificationsService } from '@app/modules/notifications/notifications.service';
@@ -644,5 +646,474 @@ export class ReportsService {
       .catch(() => {});
 
     return updated;
+  }
+
+  private resolvePeriodBounds(params: {
+    period?: 'daily' | 'monthly' | 'annual' | 'custom';
+    startDate?: string;
+    endDate?: string;
+  }) {
+    const now = new Date();
+    const period = params.period ?? 'monthly';
+    let start: Date;
+    let end: Date;
+    let prevStart: Date;
+    let prevEnd: Date;
+
+    if (params.startDate && params.endDate) {
+      start = new Date(params.startDate);
+      start.setHours(0, 0, 0, 0);
+      end = new Date(params.endDate);
+      end.setHours(23, 59, 59, 999);
+      const diffMs = Math.max(86400000, end.getTime() - start.getTime());
+      prevEnd = new Date(start.getTime() - 1);
+      prevStart = new Date(prevEnd.getTime() - diffMs);
+    } else if (period === 'daily') {
+      start = new Date(now);
+      start.setHours(0, 0, 0, 0);
+      end = new Date(now);
+      end.setHours(23, 59, 59, 999);
+      prevStart = new Date(start);
+      prevStart.setDate(prevStart.getDate() - 1);
+      prevEnd = new Date(end);
+      prevEnd.setDate(prevEnd.getDate() - 1);
+    } else if (period === 'annual') {
+      start = new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
+      end = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
+      prevStart = new Date(now.getFullYear() - 1, 0, 1, 0, 0, 0, 0);
+      prevEnd = new Date(now.getFullYear() - 1, 11, 31, 23, 59, 59, 999);
+    } else {
+      start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+      end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+      prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
+      prevEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+    }
+
+    return { period, start, end, prevStart, prevEnd };
+  }
+
+  async getFinancialCommercialReport(params: {
+    period?: 'daily' | 'monthly' | 'annual' | 'custom';
+    startDate?: string;
+    endDate?: string;
+    department?: string;
+  }) {
+    const { period, start, end, prevStart, prevEnd } = this.resolvePeriodBounds(params);
+    const deptFilter = params.department && params.department !== 'ALL' ? params.department : undefined;
+
+    const [
+      currentPayments,
+      previousPayments,
+      currentExpenditures,
+      previousExpenditures,
+      invoicesInPeriod,
+      bookingsInPeriod,
+      dealsWonInPeriod,
+      leadsInPeriod,
+    ] = await Promise.all([
+      this.prisma.payment.findMany({
+        where: {
+          status: PaymentStatus.COMPLETED,
+          paidAt: { gte: start, lte: end },
+        },
+        include: {
+          booking: { select: { id: true, bookingNumber: true, customer: { select: { firstName: true, lastName: true } } } },
+        },
+        orderBy: { paidAt: 'desc' },
+      }),
+      this.prisma.payment.aggregate({
+        where: {
+          status: PaymentStatus.COMPLETED,
+          paidAt: { gte: prevStart, lte: prevEnd },
+        },
+        _sum: { amount: true },
+        _count: { _all: true },
+      }),
+      this.prisma.expenditureRequest.findMany({
+        where: {
+          transactionDate: { gte: start, lte: end },
+          ...(deptFilter ? { department: deptFilter } : {}),
+        },
+        orderBy: { transactionDate: 'desc' },
+      }),
+      this.prisma.expenditureRequest.aggregate({
+        where: {
+          status: { in: ['APPROVED', 'DISBURSED'] },
+          transactionDate: { gte: prevStart, lte: prevEnd },
+          ...(deptFilter ? { department: deptFilter } : {}),
+        },
+        _sum: { amount: true },
+        _count: { _all: true },
+      }),
+      this.prisma.invoice.findMany({
+        where: { createdAt: { gte: start, lte: end } },
+        select: { id: true, amount: true, amountPaid: true, status: true },
+      }),
+      this.prisma.booking.count({ where: { createdAt: { gte: start, lte: end } } }),
+      this.prisma.deal.count({ where: { stage: DealStage.WON, updatedAt: { gte: start, lte: end } } }),
+      this.prisma.lead.count({ where: { createdAt: { gte: start, lte: end } } }),
+    ]);
+
+    const totalRevenue = currentPayments.reduce((sum, p) => sum + Number(p.amount), 0);
+    const prevRevenue = Number(previousPayments._sum.amount ?? 0);
+
+    const approvedExpenditures = currentExpenditures.filter(
+      (e) => e.status === 'APPROVED' || e.status === 'DISBURSED',
+    );
+    const pendingExpenditures = currentExpenditures.filter((e) => e.status === 'PENDING');
+    const totalExpenditure = approvedExpenditures.reduce((sum, e) => sum + Number(e.amount), 0);
+    const pendingExpenditureAmount = pendingExpenditures.reduce((sum, e) => sum + Number(e.amount), 0);
+    const prevExpenditure = Number(previousExpenditures._sum.amount ?? 0);
+
+    const netMargin = totalRevenue - totalExpenditure;
+    const prevNetMargin = prevRevenue - prevExpenditure;
+
+    const pctDelta = (curr: number, prev: number) => {
+      if (prev === 0) return curr > 0 ? 100 : 0;
+      return Number((((curr - prev) / prev) * 100).toFixed(1));
+    };
+
+    const deptMap = new Map<string, { department: string; expenditure: number; requests: number }>();
+    for (const exp of approvedExpenditures) {
+      const key = exp.department || 'General Operations';
+      const cur = deptMap.get(key) ?? { department: key, expenditure: 0, requests: 0 };
+      cur.expenditure += Number(exp.amount);
+      cur.requests += 1;
+      deptMap.set(key, cur);
+    }
+
+    const categoryMap = new Map<string, number>();
+    for (const exp of approvedExpenditures) {
+      const key = exp.category || 'OPERATIONS';
+      categoryMap.set(key, (categoryMap.get(key) ?? 0) + Number(exp.amount));
+    }
+
+    const transactions = [
+      ...currentPayments.map((p) => ({
+        id: p.id,
+        type: 'REVENUE' as const,
+        reference: p.reference ?? p.booking?.bookingNumber ?? p.id.slice(0, 8).toUpperCase(),
+        title: p.booking?.customer
+          ? `Client Payment — ${p.booking.customer.firstName} ${p.booking.customer.lastName}`
+          : 'Commercial Revenue Payment',
+        category: p.method,
+        department: 'Commercial & Sales',
+        amount: Number(p.amount),
+        currency: p.currency || 'GHS',
+        status: p.status,
+        date: (p.paidAt ?? p.createdAt).toISOString(),
+      })),
+      ...currentExpenditures.map((e) => ({
+        id: e.id,
+        type: 'EXPENDITURE' as const,
+        reference: e.referenceCode,
+        title: e.title,
+        category: e.category,
+        department: e.department || 'General Operations',
+        amount: Number(e.amount),
+        currency: e.currency || 'GHS',
+        status: e.status,
+        date: e.transactionDate.toISOString(),
+      })),
+    ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    const totalInvoiced = invoicesInPeriod.reduce((s, i) => s + Number(i.amount ?? 0), 0);
+
+    return {
+      period,
+      dateRange: { start: start.toISOString(), end: end.toISOString() },
+      previousDateRange: { start: prevStart.toISOString(), end: prevEnd.toISOString() },
+      summary: {
+        totalRevenue,
+        previousRevenue: prevRevenue,
+        revenueChangePct: pctDelta(totalRevenue, prevRevenue),
+        totalExpenditure,
+        previousExpenditure: prevExpenditure,
+        expenditureChangePct: pctDelta(totalExpenditure, prevExpenditure),
+        pendingExpenditureAmount,
+        pendingExpenditureCount: pendingExpenditures.length,
+        netMargin,
+        previousNetMargin: prevNetMargin,
+        netMarginChangePct: pctDelta(netMargin, prevNetMargin),
+        profitMarginPct: totalRevenue > 0 ? Number(((netMargin / totalRevenue) * 100).toFixed(1)) : 0,
+      },
+      commercialPerformance: {
+        totalInvoiced,
+        invoiceCount: invoicesInPeriod.length,
+        bookingsCount: bookingsInPeriod,
+        dealsWonCount: dealsWonInPeriod,
+        leadsCount: leadsInPeriod,
+        conversionRatePct: leadsInPeriod > 0 ? Number(((dealsWonInPeriod / leadsInPeriod) * 100).toFixed(1)) : 0,
+        paymentCount: currentPayments.length,
+      },
+      departmentalBreakdown: Array.from(deptMap.values()).sort((a, b) => b.expenditure - a.expenditure),
+      expenditureByCategory: Array.from(categoryMap.entries())
+        .map(([category, amount]) => ({ category, amount }))
+        .sort((a, b) => b.amount - a.amount),
+      transactions,
+    };
+  }
+
+  async getAnalyticsOverview(params: { startDate?: string; endDate?: string }) {
+    const now = new Date();
+    const end = params.endDate ? new Date(params.endDate) : new Date(now);
+    end.setHours(23, 59, 59, 999);
+    const start = params.startDate
+      ? new Date(params.startDate)
+      : new Date(now.getFullYear(), now.getMonth() - 5, 1, 0, 0, 0, 0);
+    start.setHours(0, 0, 0, 0);
+
+    const [payments, expenditures, employees, leaveRequests, leads, deals, bookings] = await Promise.all([
+      this.prisma.payment.findMany({
+        where: { status: PaymentStatus.COMPLETED, paidAt: { gte: start, lte: end } },
+        select: { amount: true, paidAt: true, createdAt: true },
+      }),
+      this.prisma.expenditureRequest.findMany({
+        where: { transactionDate: { gte: start, lte: end } },
+        select: { amount: true, status: true, category: true, department: true, transactionDate: true },
+      }),
+      this.prisma.employee.findMany({
+        select: { id: true, department: true, employmentStatus: true, baseSalary: true },
+      }),
+      this.prisma.leaveRequest.findMany({
+        select: { id: true, status: true, leaveType: true },
+      }),
+      this.prisma.lead.findMany({
+        where: { createdAt: { gte: start, lte: end } },
+        select: { id: true, stage: true, source: true },
+      }),
+      this.prisma.deal.findMany({
+        where: { createdAt: { gte: start, lte: end } },
+        select: { id: true, stage: true, value: true },
+      }),
+      this.prisma.booking.count({ where: { createdAt: { gte: start, lte: end } } }),
+    ]);
+
+    // Build monthly series between start and end
+    const monthBuckets = new Map<string, { label: string; revenue: number; expenditure: number; net: number }>();
+    const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+    while (cursor <= end) {
+      const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`;
+      const label = cursor.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+      monthBuckets.set(key, { label, revenue: 0, expenditure: 0, net: 0 });
+      cursor.setMonth(cursor.getMonth() + 1);
+    }
+
+    for (const p of payments) {
+      const d = p.paidAt ?? p.createdAt;
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const bucket = monthBuckets.get(key);
+      if (bucket) bucket.revenue += Number(p.amount);
+    }
+
+    for (const e of expenditures) {
+      if (e.status !== 'APPROVED' && e.status !== 'DISBURSED') continue;
+      const d = e.transactionDate;
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const bucket = monthBuckets.get(key);
+      if (bucket) bucket.expenditure += Number(e.amount);
+    }
+
+    const monthlyTrends = Array.from(monthBuckets.values()).map((b) => ({
+      ...b,
+      net: b.revenue - b.expenditure,
+    }));
+
+    // Departmental comparison (staff + expenditure)
+    const deptStats = new Map<string, { department: string; staffCount: number; expenditure: number; payroll: number }>();
+    for (const emp of employees) {
+      const dept = emp.department || 'General Operations';
+      const cur = deptStats.get(dept) ?? { department: dept, staffCount: 0, expenditure: 0, payroll: 0 };
+      if (emp.employmentStatus === 'ACTIVE') cur.staffCount += 1;
+      cur.payroll += Number(emp.baseSalary ?? 0);
+      deptStats.set(dept, cur);
+    }
+    for (const exp of expenditures) {
+      if (exp.status !== 'APPROVED' && exp.status !== 'DISBURSED') continue;
+      const dept = exp.department || 'General Operations';
+      const cur = deptStats.get(dept) ?? { department: dept, staffCount: 0, expenditure: 0, payroll: 0 };
+      cur.expenditure += Number(exp.amount);
+      deptStats.set(dept, cur);
+    }
+
+    const categoryBreakdownMap = new Map<string, number>();
+    for (const exp of expenditures) {
+      if (exp.status !== 'APPROVED' && exp.status !== 'DISBURSED') continue;
+      categoryBreakdownMap.set(exp.category, (categoryBreakdownMap.get(exp.category) ?? 0) + Number(exp.amount));
+    }
+
+    const totalRevenue = payments.reduce((s, p) => s + Number(p.amount), 0);
+    const totalExpenditure = expenditures
+      .filter((e) => e.status === 'APPROVED' || e.status === 'DISBURSED')
+      .reduce((s, e) => s + Number(e.amount), 0);
+    const dealsWon = deals.filter((d) => d.stage === DealStage.WON).length;
+    const pipelineValue = deals.reduce((s, d) => s + Number(d.value ?? 0), 0);
+
+    const insights: { title: string; detail: string; tone: 'positive' | 'warning' | 'info' }[] = [];
+    if (totalRevenue > totalExpenditure) {
+      insights.push({
+        title: 'Positive Operating Margin',
+        detail: `Net surplus of GHS ${(totalRevenue - totalExpenditure).toLocaleString()} across the selected window.`,
+        tone: 'positive',
+      });
+    } else if (totalExpenditure > totalRevenue) {
+      insights.push({
+        title: 'Expenditure Exceeds Revenue',
+        detail: `Approved outflows exceed collected revenue by GHS ${(totalExpenditure - totalRevenue).toLocaleString()}. Review pending spend approvals.`,
+        tone: 'warning',
+      });
+    }
+    const pendingExpCount = expenditures.filter((e) => e.status === 'PENDING').length;
+    if (pendingExpCount > 0) {
+      insights.push({
+        title: 'Pending Expenditure Approvals',
+        detail: `${pendingExpCount} financial request(s) are awaiting manager review and sign-off.`,
+        tone: 'info',
+      });
+    }
+    const pendingLeaveCount = leaveRequests.filter((l) => l.status === 'PENDING').length;
+    if (pendingLeaveCount > 0) {
+      insights.push({
+        title: 'HR Leave Queue',
+        detail: `${pendingLeaveCount} staff leave application(s) are pending approval.`,
+        tone: 'info',
+      });
+    }
+    if (leads.length > 0) {
+      const rate = ((dealsWon / leads.length) * 100).toFixed(1);
+      insights.push({
+        title: 'Commercial Conversion',
+        detail: `${dealsWon} deals closed out of ${leads.length} leads (${rate}% conversion, GHS ${pipelineValue.toLocaleString()} pipeline).`,
+        tone: 'positive',
+      });
+    }
+
+    return {
+      dateRange: { start: start.toISOString(), end: end.toISOString() },
+      kpis: {
+        totalRevenue,
+        totalExpenditure,
+        netSurplus: totalRevenue - totalExpenditure,
+        activeStaff: employees.filter((e) => e.employmentStatus === 'ACTIVE').length,
+        totalBookings: bookings,
+        leadsCount: leads.length,
+        dealsWon,
+        pipelineValue,
+      },
+      monthlyTrends,
+      departmentalComparison: Array.from(deptStats.values()).sort((a, b) => b.expenditure - a.expenditure),
+      expenditureByCategory: Array.from(categoryBreakdownMap.entries()).map(([category, amount]) => ({
+        category,
+        amount,
+      })),
+      insights,
+    };
+  }
+
+  async exportExcelBuffer(params: {
+    period?: 'daily' | 'monthly' | 'annual' | 'custom';
+    startDate?: string;
+    endDate?: string;
+    department?: string;
+  }): Promise<Buffer> {
+    const report = await this.getFinancialCommercialReport(params);
+    const wb = XLSX.utils.book_new();
+
+    const summaryRows = [
+      { Metric: 'Company', Value: 'Atlas GSA Ghana Limited (ASKY Airlines Representation)' },
+      { Metric: 'Period', Value: report.period.toUpperCase() },
+      { Metric: 'Start Date', Value: report.dateRange.start.slice(0, 10) },
+      { Metric: 'End Date', Value: report.dateRange.end.slice(0, 10) },
+      { Metric: 'Total Revenue (GHS)', Value: report.summary.totalRevenue },
+      { Metric: 'Total Expenditure (GHS)', Value: report.summary.totalExpenditure },
+      { Metric: 'Net Margin (GHS)', Value: report.summary.netMargin },
+      { Metric: 'Profit Margin (%)', Value: report.summary.profitMarginPct },
+      { Metric: 'Pending Expenditures (GHS)', Value: report.summary.pendingExpenditureAmount },
+      { Metric: 'Bookings Count', Value: report.commercialPerformance.bookingsCount },
+      { Metric: 'Deals Won', Value: report.commercialPerformance.dealsWonCount },
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'Summary');
+
+    const txRows = report.transactions.map((t) => ({
+      Date: t.date.slice(0, 10),
+      Type: t.type,
+      Reference: t.reference,
+      Title: t.title,
+      Category: t.category,
+      Department: t.department,
+      Amount: t.amount,
+      Currency: t.currency,
+      Status: t.status,
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(txRows), 'Transactions');
+
+    const deptRows = report.departmentalBreakdown.map((d) => ({
+      Department: d.department,
+      ApprovedExpenditure: d.expenditure,
+      Requests: d.requests,
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(deptRows), 'Departments');
+
+    return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+  }
+
+  async exportPdfBuffer(params: {
+    period?: 'daily' | 'monthly' | 'annual' | 'custom';
+    startDate?: string;
+    endDate?: string;
+    department?: string;
+  }): Promise<Buffer> {
+    const report = await this.getFinancialCommercialReport(params);
+
+    return new Promise((resolve, reject) => {
+      const doc = new PDFDocument({ margin: 45, size: 'A4' });
+      const chunks: Buffer[] = [];
+      doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+      doc.on('end', () => resolve(Buffer.concat(chunks)));
+      doc.on('error', reject);
+
+      doc.fontSize(18).font('Helvetica-Bold').text('ATLAS GSA GHANA LIMITED', { align: 'left' });
+      doc.fontSize(10).font('Helvetica').fillColor('#475569').text(
+        'Official Representation for ASKY Airlines in Ghana | No. 9 Farrar Avenue, Adabraka, Accra',
+      );
+      doc.text('Tel: +233 302 240 442 / +233 543 417 800 | Email: acckpcto@flyasky.com');
+      doc.moveDown(0.8);
+
+      doc.fillColor('#0f172a').fontSize(14).font('Helvetica-Bold').text(
+        `Commercial & Financial Report (${report.period.toUpperCase()})`,
+      );
+      doc.fontSize(10).font('Helvetica').text(
+        `Date Range: ${report.dateRange.start.slice(0, 10)} to ${report.dateRange.end.slice(0, 10)}`,
+      );
+      doc.moveDown(0.8);
+
+      // Summary Box
+      doc.fontSize(12).font('Helvetica-Bold').text('Executive Financial Summary');
+      doc.moveDown(0.3);
+      doc.fontSize(10).font('Helvetica');
+      doc.text(`Total Revenue: GHS ${report.summary.totalRevenue.toLocaleString()}`);
+      doc.text(`Total Approved Expenditure: GHS ${report.summary.totalExpenditure.toLocaleString()}`);
+      doc.text(`Net Commercial Margin: GHS ${report.summary.netMargin.toLocaleString()} (${report.summary.profitMarginPct}%)`);
+      doc.text(`Pending Expenditure Requests: ${report.summary.pendingExpenditureCount} (GHS ${report.summary.pendingExpenditureAmount.toLocaleString()})`);
+      doc.text(`Commercial Activity: ${report.commercialPerformance.bookingsCount} Bookings | ${report.commercialPerformance.dealsWonCount} Deals Won | ${report.commercialPerformance.leadsCount} Leads`);
+      doc.moveDown(1);
+
+      doc.fontSize(12).font('Helvetica-Bold').text('Recent Transactions & Expenditures');
+      doc.moveDown(0.4);
+      doc.fontSize(9).font('Helvetica');
+
+      const rows = report.transactions.slice(0, 40);
+      if (rows.length === 0) {
+        doc.text('No transactions recorded in this period.');
+      } else {
+        for (const tx of rows) {
+          doc.text(
+            `${tx.date.slice(0, 10)} | [${tx.type}] ${tx.reference} | ${tx.title} | ${tx.department} | ${tx.currency} ${tx.amount.toLocaleString()} (${tx.status})`,
+          );
+        }
+      }
+
+      doc.end();
+    });
   }
 }

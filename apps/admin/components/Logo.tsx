@@ -30,7 +30,7 @@ export default function Logo({
     >
       <img
         src="/logo.png"
-        alt="Sunseekers Tours"
+        alt="Atlas GSA Ghana Limited"
         style={{
           height: `${collapsed ? 36 : height}px`,
           width: 'auto',
@@ -50,7 +50,7 @@ export default function Logo({
               lineHeight: '1.1',
             }}
           >
-            Sunseekers
+            Atlas GSA
           </span>
           <span
             style={{

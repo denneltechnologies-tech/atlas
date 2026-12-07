@@ -459,21 +459,27 @@ model Company {
 
 /// A contact person within a company (§23)
 model Contact {
-  id        String  @id @default(uuid())
-  companyId String
-  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  firstName String
-  lastName  String
-  email     String?
-  phone     String?
-  whatsapp  String?
-  position  String?
-  isPrimary Boolean @default(false)
+  id           String   @id @default(uuid())
+  companyId    String?
+  company      Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  firstName    String
+  lastName     String
+  email        String?
+  phone        String?
+  whatsapp     String?
+  position     String?
+  organization String?
+  category     String   @default("GENERAL")
+  notes        String?
+  isPrimary    Boolean  @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([companyId])
+  @@index([category])
+  @@index([email])
+  @@index([phone])
   @@map("contacts")
 }
 
@@ -1432,4 +1438,74 @@ model WeeklySalesReport {
   @@index([status])
   @@map("weekly_sales_reports")
 }
+
+// ============================================================================
+// TRANSACTION & EXPENDITURE REQUESTS
+// ============================================================================
+
+enum ExpenditureStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  DISBURSED
+}
+
+model ExpenditureRequest {
+  id              String            @id @default(uuid())
+  referenceCode   String            @unique
+  title           String
+  purpose         String
+  category        String            @default("OPERATIONS")
+  department      String?
+  amount          Decimal           @db.Decimal(12, 2)
+  currency        String            @default("GHS")
+  status          ExpenditureStatus @default(PENDING)
+  receiptUrl      String?
+  receiptFileName String?
+  requestedById   String?
+  requestedByName String?
+  approvedById    String?
+  approvedByName  String?
+  approvedAt      DateTime?
+  rejectionReason String?
+  transactionDate DateTime          @default(now())
+  notes           String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([category])
+  @@index([department])
+  @@index([transactionDate])
+  @@map("expenditure_requests")
+}
+
+// ============================================================================
+// COMPANY POLICIES
+// ============================================================================
+
+model CompanyPolicy {
+  id            String    @id @default(uuid())
+  title         String
+  category      String    @default("GENERAL")
+  version       String    @default("1.0")
+  description   String?
+  fileName      String
+  fileUrl       String
+  mimeType      String?
+  fileSize      Int?
+  effectiveDate DateTime?
+  isActive      Boolean   @default(true)
+  uploadedById  String?
+  uploadedByName String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+  @@index([isActive])
+  @@map("company_policies")
+}
+
 

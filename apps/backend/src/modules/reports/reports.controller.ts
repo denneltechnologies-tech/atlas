@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { Request } from 'express';
+import { Request, Response } from 'express';
 import { RequirePermissions } from '@app/common/decorators/permissions.decorator';
 import { Permission } from '@app/common/permissions';
 import { toRequestContext } from '@app/common/request-context';
@@ -104,5 +104,75 @@ export class ReportsController {
     @CurrentUser('id') userId: string,
   ) {
     return this.reportsService.updateTargetSettings(dto, toRequestContext(req, userId));
+  }
+
+  @Get('financial-summary')
+  @RequirePermissions(Permission.REPORT_VIEW)
+  getFinancialCommercialReport(
+    @Query('period') period?: 'daily' | 'monthly' | 'annual' | 'custom',
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+    @Query('department') department?: string,
+  ) {
+    return this.reportsService.getFinancialCommercialReport({
+      period,
+      startDate,
+      endDate,
+      department,
+    });
+  }
+
+  @Get('analytics')
+  @RequirePermissions(Permission.REPORT_VIEW)
+  getAnalyticsOverview(
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
+    return this.reportsService.getAnalyticsOverview({ startDate, endDate });
+  }
+
+  @Get('export/excel')
+  @RequirePermissions(Permission.REPORT_VIEW)
+  async exportExcel(
+    @Res() res: Response,
+    @Query('period') period?: 'daily' | 'monthly' | 'annual' | 'custom',
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+    @Query('department') department?: string,
+  ) {
+    const buffer = await this.reportsService.exportExcelBuffer({
+      period,
+      startDate,
+      endDate,
+      department,
+    });
+    const filename = `atlas-gsa-report-${period || 'monthly'}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.send(buffer);
+  }
+
+  @Get('export/pdf')
+  @RequirePermissions(Permission.REPORT_VIEW)
+  async exportPdf(
+    @Res() res: Response,
+    @Query('period') period?: 'daily' | 'monthly' | 'annual' | 'custom',
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+    @Query('department') department?: string,
+  ) {
+    const buffer = await this.reportsService.exportPdfBuffer({
+      period,
+      startDate,
+      endDate,
+      department,
+    });
+    const filename = `atlas-gsa-report-${period || 'monthly'}-${new Date().toISOString().slice(0, 10)}.pdf`;
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.send(buffer);
   }
 }
